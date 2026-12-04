@@ -2,12 +2,12 @@
 // so the same code runs on a local SQLite file and on Neon Postgres (Vercel).
 import { existsSync, readFileSync, writeFileSync } from 'fs'
 
-// Local runs read .env only (Vercel's pulled secrets are kept in .env.vercel, which nothing auto-loads).
+// Prefer v0's local development env file, then fall back to a plain .env.
 function fromDotEnv(name) {
-  for (const file of ['.env']) {
+  for (const file of ['.env.development.local', '.env']) {
     if (!existsSync(file)) continue
-    const m = readFileSync(file, 'utf8').match(new RegExp(`^\\s*${name}\\s*=\\s*"?([^"\\r\\n]*)"?`, 'm'))
-    if (m) return m[1]
+    const match = readFileSync(file, 'utf8').match(new RegExp(`^\\s*${name}\\s*=\\s*(?:"([^"\\r\\n]*)"|'([^'\\r\\n]*)'|([^#\\r\\n]*))`, 'm'))
+    if (match) return (match[1] ?? match[2] ?? match[3] ?? '').trim()
   }
   return ''
 }

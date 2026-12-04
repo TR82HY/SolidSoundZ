@@ -5,8 +5,9 @@ generator client {
 // Provider is set automatically by scripts/prisma-provider.mjs from DATABASE_URL:
 // "file:..." -> sqlite (local), "postgres..." -> postgresql (Neon). Keep models portable (no Json/enums).
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
 }
 
 model User {
